@@ -1,3 +1,6 @@
+import re
+
+
 def normalize_whitespace(value: object) -> str:
     """Trim a string and collapse every inner whitespace run into one space.
 
@@ -19,3 +22,25 @@ def normalize_whitespace(value: object) -> str:
     if not isinstance(value, str):
         return ""
     return " ".join(value.split())
+
+
+def slugify(value: object) -> str:
+    """Turn a string into a lowercase, hyphen-separated ASCII slug.
+
+    Rules, applied in this order:
+    - Anything that is not a str (None, numbers, bytes, ...) returns ""
+      instead of raising.
+    - The text is lowercased with str.lower().
+    - Every run of characters that are not a-z or 0-9 becomes a single
+      "-". That includes spaces, punctuation, underscores and non-ASCII
+      letters; accented letters are dropped, not transliterated.
+    - "-" is stripped from the start and end.
+
+    There is no length limit.
+
+    >>> slugify("café au lait")
+    'caf-au-lait'
+    """
+    if not isinstance(value, str):
+        return ""
+    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")

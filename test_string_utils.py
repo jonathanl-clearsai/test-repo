@@ -1,6 +1,6 @@
 import unittest
 
-from string_utils import normalize_whitespace
+from string_utils import normalize_whitespace, slugify
 
 
 class NormalizeWhitespaceTest(unittest.TestCase):
@@ -39,6 +39,40 @@ class NormalizeWhitespaceTest(unittest.TestCase):
         for value in (None, 123, b"x"):
             with self.subTest(value=value):
                 self.assertEqual(normalize_whitespace(value), "")
+
+
+class SlugifyTest(unittest.TestCase):
+    def test_lowercases_and_joins_words(self):
+        self.assertEqual(slugify("Hello World"), "hello-world")
+
+    def test_trims_and_collapses_punctuation_and_spaces(self):
+        self.assertEqual(slugify("  Hello,   World!  "), "hello-world")
+
+    def test_replaces_underscores(self):
+        self.assertEqual(slugify("snake_case_name"), "snake-case-name")
+
+    def test_leaves_existing_slug_unchanged(self):
+        self.assertEqual(slugify("Already-a-slug"), "already-a-slug")
+
+    def test_collapses_and_strips_hyphens(self):
+        self.assertEqual(slugify("--a--b--"), "a-b")
+
+    def test_replaces_dot_between_digits(self):
+        self.assertEqual(slugify("Version 2.0"), "version-2-0")
+
+    def test_drops_accented_letters(self):
+        self.assertEqual(slugify("café au lait"), "caf-au-lait")
+
+    def test_punctuation_only_string(self):
+        self.assertEqual(slugify("!!!"), "")
+
+    def test_empty_string(self):
+        self.assertEqual(slugify(""), "")
+
+    def test_non_string_input_returns_empty_string(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(slugify(value), "")
 
 
 if __name__ == "__main__":
