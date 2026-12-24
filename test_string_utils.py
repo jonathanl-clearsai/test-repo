@@ -2,6 +2,7 @@ import unittest
 
 from string_utils import (
     first_sentence,
+    longest_sentence,
     normalize_whitespace,
     slugify,
     split_sentences,
@@ -148,6 +149,25 @@ class FirstSentenceTest(unittest.TestCase):
     def test_empty_and_whitespace_only_return_empty_string(self):
         self.assertEqual(first_sentence(""), "")
         self.assertEqual(first_sentence("   \t\n  "), "")
+
+
+class LongestSentenceTest(unittest.TestCase):
+    def test_non_string_input_returns_empty_string(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(longest_sentence(value), "")
+
+    def test_empty_and_whitespace_only_return_empty_string(self):
+        self.assertEqual(longest_sentence(""), "")
+        self.assertEqual(longest_sentence("   \t\n  "), "")
+
+    def test_returns_longest_sentence_trimmed_with_mark_kept(self):
+        self.assertEqual(longest_sentence("Hi. How are you? Fine!"), "How are you?")
+        self.assertEqual(longest_sentence("  Hi.  Pi is 3.14. Ok! "), "Pi is 3.14.")
+        self.assertEqual(longest_sentence("Just one."), "Just one.")
+
+    def test_tie_returns_first_of_the_longest(self):
+        self.assertEqual(longest_sentence("Aaa. Bbb. C."), "Aaa.")
 
 
 if __name__ == "__main__":

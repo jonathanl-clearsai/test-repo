@@ -109,3 +109,23 @@ def first_sentence(value: object) -> str:
     """
     sentences = split_sentences(value)
     return sentences[0] if sentences else ""
+
+
+def longest_sentence(value: object) -> str:
+    """Return the longest sentence of a string, or "" when there is none.
+
+    Rules:
+    - Sentences are found with split_sentences().
+    - Anything that is not a str (None, numbers, bytes, ...) returns ""
+      instead of raising.
+    - Empty and whitespace-only strings return "".
+    - Otherwise the longest sentence is returned, trimmed and with its
+      ending mark kept.
+    - When several sentences tie for the longest, the first of them is
+      returned.
+
+    >>> longest_sentence("Hi. How are you? Fine!")
+    'How are you?'
+    """
+    sentences = split_sentences(value)
+    return max(sentences, key=len) if sentences else ""
