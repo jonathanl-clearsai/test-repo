@@ -1,6 +1,6 @@
 import unittest
 
-from string_utils import normalize_whitespace, slugify, truncate_words
+from string_utils import normalize_whitespace, reverse_words, slugify, truncate_words
 
 
 class NormalizeWhitespaceTest(unittest.TestCase):
@@ -95,6 +95,22 @@ class TruncateWordsTest(unittest.TestCase):
         for max_words in (0, -1):
             with self.subTest(max_words=max_words):
                 self.assertEqual(truncate_words("a b c", max_words), "")
+
+
+class ReverseWordsTest(unittest.TestCase):
+    def test_non_string_input_returns_empty_string(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(reverse_words(value), "")
+
+    def test_reverses_words_and_joins_with_single_space(self):
+        self.assertEqual(reverse_words("a b  c"), "c b a")
+        self.assertEqual(reverse_words("  hello \t\n world  "), "world hello")
+
+    def test_empty_and_whitespace_only_strings_return_empty_string(self):
+        for value in ("", "   ", " \t\r\n\u00a0 "):
+            with self.subTest(value=value):
+                self.assertEqual(reverse_words(value), "")
 
 
 if __name__ == "__main__":

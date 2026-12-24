@@ -69,3 +69,21 @@ def truncate_words(value: object, max_words: int) -> str:
     if len(words) <= max_words:
         return " ".join(words)
     return " ".join(words[:max_words]) + "..."
+
+
+def reverse_words(value: object) -> str:
+    """Reverse the order of words in a string, joining them with one space.
+
+    Rules:
+    - Anything that is not a str (None, numbers, bytes, ...) returns ""
+      instead of raising.
+    - Words are what str.split() returns, and the result joins them in
+      reverse order with a single " ".
+    - Empty and whitespace-only strings return "".
+
+    >>> reverse_words("a b  c")
+    'c b a'
+    """
+    if not isinstance(value, str):
+        return ""
+    return " ".join(reversed(value.split()))
