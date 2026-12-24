@@ -109,3 +109,20 @@ def first_sentence(value: object) -> str:
     """
     sentences = split_sentences(value)
     return sentences[0] if sentences else ""
+
+
+def count_sentences(value: object) -> int:
+    """Return the number of sentences in a string.
+
+    Rules:
+    - Sentences are found with split_sentences().
+    - Anything that is not a str (None, numbers, bytes, ...) returns 0
+      instead of raising.
+    - Empty and whitespace-only strings return 0.
+    - Otherwise it returns the number of sentences (e.g. a mark not
+      followed by whitespace, as in "3.14", does not split).
+
+    >>> count_sentences("Hi. How are you? Fine!")
+    3
+    """
+    return len(split_sentences(value))

@@ -1,6 +1,8 @@
 import unittest
+from unittest.mock import patch
 
 from string_utils import (
+    count_sentences,
     first_sentence,
     normalize_whitespace,
     slugify,
@@ -148,6 +150,30 @@ class FirstSentenceTest(unittest.TestCase):
     def test_empty_and_whitespace_only_return_empty_string(self):
         self.assertEqual(first_sentence(""), "")
         self.assertEqual(first_sentence("   \t\n  "), "")
+
+
+class CountSentencesTest(unittest.TestCase):
+    def test_uses_split_sentences(self):
+        with patch(
+            "string_utils.split_sentences", wraps=split_sentences
+        ) as mock_split:
+            self.assertEqual(count_sentences("Hi. Bye!"), 2)
+            mock_split.assert_called_once_with("Hi. Bye!")
+
+    def test_non_string_input_returns_zero(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(count_sentences(value), 0)
+
+    def test_empty_and_whitespace_only_return_zero(self):
+        self.assertEqual(count_sentences(""), 0)
+        self.assertEqual(count_sentences("   \t\n  "), 0)
+
+    def test_returns_number_of_sentences(self):
+        self.assertEqual(count_sentences("Hi. How are you? Fine!"), 3)
+        self.assertEqual(count_sentences("Just one sentence."), 1)
+        self.assertEqual(count_sentences("3.14"), 1)
+        self.assertEqual(count_sentences("Pi is 3.14. Next!"), 2)
 
 
 if __name__ == "__main__":
