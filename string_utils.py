@@ -69,3 +69,43 @@ def truncate_words(value: object, max_words: int) -> str:
     if len(words) <= max_words:
         return " ".join(words)
     return " ".join(words[:max_words]) + "..."
+
+
+def split_sentences(value: object) -> list:
+    """Split a string into sentences ending at ".", "!" or "?".
+
+    Rules:
+    - Anything that is not a str (None, numbers, bytes, ...) returns []
+      instead of raising.
+    - A sentence ends at ".", "!" or "?" followed by whitespace or the
+      end of the text, and the mark stays with its sentence.
+    - A mark that is not followed by whitespace or the end of the text
+      does not split (e.g. "3.14" stays one sentence).
+    - Each sentence is trimmed, and empty ones are left out (empty and
+      whitespace-only strings return []).
+
+    >>> split_sentences("Hi. How are you? Fine!")
+    ['Hi.', 'How are you?', 'Fine!']
+    """
+    if not isinstance(value, str):
+        return []
+    parts = re.split(r"(?<=[.!?])\s+", value.strip())
+    return [part.strip() for part in parts if part.strip()]
+
+
+def first_sentence(value: object) -> str:
+    """Return the first sentence of a string, or "" when there is none.
+
+    Rules:
+    - Sentences are found with split_sentences().
+    - Anything that is not a str (None, numbers, bytes, ...) returns ""
+      instead of raising.
+    - Empty and whitespace-only strings return "".
+    - Otherwise the first sentence is returned, trimmed and with its
+      ending mark kept.
+
+    >>> first_sentence("Hi. Bye.")
+    'Hi.'
+    """
+    sentences = split_sentences(value)
+    return sentences[0] if sentences else ""
