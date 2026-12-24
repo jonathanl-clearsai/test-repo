@@ -91,3 +91,21 @@ def split_sentences(value: object) -> list:
         return []
     parts = re.split(r"(?<=[.!?])\s+", value.strip())
     return [part.strip() for part in parts if part.strip()]
+
+
+def first_sentence(value: object) -> str:
+    """Return the first sentence of a string, or "" when there is none.
+
+    Rules:
+    - Sentences are found with split_sentences().
+    - Anything that is not a str (None, numbers, bytes, ...) returns ""
+      instead of raising.
+    - Empty and whitespace-only strings return "".
+    - Otherwise the first sentence is returned, trimmed and with its
+      ending mark kept.
+
+    >>> first_sentence("Hi. Bye.")
+    'Hi.'
+    """
+    sentences = split_sentences(value)
+    return sentences[0] if sentences else ""

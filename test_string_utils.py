@@ -1,6 +1,7 @@
 import unittest
 
 from string_utils import (
+    first_sentence,
     normalize_whitespace,
     slugify,
     split_sentences,
@@ -128,6 +129,25 @@ class SplitSentencesTest(unittest.TestCase):
         )
         self.assertEqual(split_sentences(""), [])
         self.assertEqual(split_sentences("   \t\n  "), [])
+
+
+class FirstSentenceTest(unittest.TestCase):
+    def test_returns_first_sentence(self):
+        self.assertEqual(first_sentence("Hi. Bye."), "Hi.")
+        self.assertEqual(first_sentence("  Hello! How are you? "), "Hello!")
+        self.assertEqual(first_sentence("3.14"), "3.14")
+
+    def test_single_sentence(self):
+        self.assertEqual(first_sentence("Just one sentence."), "Just one sentence.")
+
+    def test_non_string_input_returns_empty_string(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(first_sentence(value), "")
+
+    def test_empty_and_whitespace_only_return_empty_string(self):
+        self.assertEqual(first_sentence(""), "")
+        self.assertEqual(first_sentence("   \t\n  "), "")
 
 
 if __name__ == "__main__":
