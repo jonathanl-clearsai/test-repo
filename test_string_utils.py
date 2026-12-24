@@ -1,6 +1,6 @@
 import unittest
 
-from string_utils import normalize_whitespace, slugify
+from string_utils import normalize_whitespace, slugify, truncate_words
 
 
 class NormalizeWhitespaceTest(unittest.TestCase):
@@ -73,6 +73,28 @@ class SlugifyTest(unittest.TestCase):
         for value in (None, 123, b"x"):
             with self.subTest(value=value):
                 self.assertEqual(slugify(value), "")
+
+
+class TruncateWordsTest(unittest.TestCase):
+    def test_non_string_input_returns_empty_string(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(truncate_words(value, 2), "")
+
+    def test_splits_on_whitespace_and_joins_with_single_space(self):
+        self.assertEqual(truncate_words("  a \t\n b  ", 5), "a b")
+
+    def test_returns_all_words_when_within_limit(self):
+        self.assertEqual(truncate_words("a b", 2), "a b")
+        self.assertEqual(truncate_words("a", 2), "a")
+
+    def test_truncates_and_appends_ellipsis_when_over_limit(self):
+        self.assertEqual(truncate_words("a b c", 2), "a b...")
+
+    def test_non_positive_max_words_returns_empty_string(self):
+        for max_words in (0, -1):
+            with self.subTest(max_words=max_words):
+                self.assertEqual(truncate_words("a b c", max_words), "")
 
 
 if __name__ == "__main__":

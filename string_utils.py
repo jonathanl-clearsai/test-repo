@@ -44,3 +44,28 @@ def slugify(value: object) -> str:
     if not isinstance(value, str):
         return ""
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+
+
+def truncate_words(value: object, max_words: int) -> str:
+    """Keep at most max_words words of a string, marking a cut with "...".
+
+    Rules:
+    - Anything that is not a str (None, numbers, bytes, ...) returns ""
+      instead of raising.
+    - Words are what str.split() returns, and the result joins them with
+      a single " ".
+    - With max_words words or fewer, all the words are returned and
+      nothing is appended.
+    - With more, the first max_words words are returned, followed
+      directly by "..." (no space before it).
+    - A max_words of 0 or less returns "".
+
+    >>> truncate_words("a b c", 2)
+    'a b...'
+    """
+    if not isinstance(value, str) or max_words <= 0:
+        return ""
+    words = value.split()
+    if len(words) <= max_words:
+        return " ".join(words)
+    return " ".join(words[:max_words]) + "..."
