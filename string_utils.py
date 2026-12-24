@@ -69,3 +69,21 @@ def truncate_words(value: object, max_words: int) -> str:
     if len(words) <= max_words:
         return " ".join(words)
     return " ".join(words[:max_words]) + "..."
+
+
+def count_words(value: object) -> int:
+    """Count the words in a string.
+
+    Rules:
+    - Anything that is not a str (None, numbers, bytes, ...) returns 0
+      instead of raising.
+    - Words are what str.split() returns, and the result is how many
+      there are.
+    - Empty and whitespace-only strings return 0.
+
+    >>> count_words("  a \\n\\n  b  ")
+    2
+    """
+    if not isinstance(value, str):
+        return 0
+    return len(value.split())
