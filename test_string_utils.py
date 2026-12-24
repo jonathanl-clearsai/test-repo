@@ -2,6 +2,7 @@ import unittest
 
 from string_utils import (
     first_sentence,
+    last_sentence,
     normalize_whitespace,
     slugify,
     split_sentences,
@@ -148,6 +149,31 @@ class FirstSentenceTest(unittest.TestCase):
     def test_empty_and_whitespace_only_return_empty_string(self):
         self.assertEqual(first_sentence(""), "")
         self.assertEqual(first_sentence("   \t\n  "), "")
+
+
+class LastSentenceTest(unittest.TestCase):
+    def test_non_string_input_returns_empty_string(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(last_sentence(value), "")
+
+    def test_empty_string_returns_empty_string(self):
+        self.assertEqual(last_sentence(""), "")
+
+    def test_whitespace_only_string_returns_empty_string(self):
+        self.assertEqual(last_sentence("   \t\n  "), "")
+
+    def test_returns_last_sentence_with_mark(self):
+        self.assertEqual(last_sentence("Hi. Bye."), "Bye.")
+        self.assertEqual(last_sentence("  Hello! How are you? "), "How are you?")
+        self.assertEqual(last_sentence("Hi. How are you? Fine!"), "Fine!")
+
+    def test_single_sentence(self):
+        self.assertEqual(last_sentence("Just one sentence."), "Just one sentence.")
+
+    def test_does_not_split_mark_not_followed_by_whitespace(self):
+        self.assertEqual(last_sentence("3.14"), "3.14")
+        self.assertEqual(last_sentence("First. Value is 3.14."), "Value is 3.14.")
 
 
 if __name__ == "__main__":

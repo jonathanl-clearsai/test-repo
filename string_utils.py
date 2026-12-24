@@ -109,3 +109,21 @@ def first_sentence(value: object) -> str:
     """
     sentences = split_sentences(value)
     return sentences[0] if sentences else ""
+
+
+def last_sentence(value: object) -> str:
+    """Return the last sentence of a string, or "" when there is none.
+
+    Rules:
+    - Sentences are found with split_sentences().
+    - Anything that is not a str (None, numbers, bytes, ...) returns ""
+      instead of raising.
+    - Empty and whitespace-only strings return "".
+    - Otherwise the last sentence is returned, trimmed and with its
+      ending mark kept.
+
+    >>> last_sentence("Hi. Bye.")
+    'Bye.'
+    """
+    sentences = split_sentences(value)
+    return sentences[-1] if sentences else ""
