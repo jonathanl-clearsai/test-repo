@@ -1,6 +1,11 @@
 import unittest
 
-from string_utils import normalize_whitespace, slugify, truncate_words
+from string_utils import (
+    normalize_whitespace,
+    slugify,
+    split_sentences,
+    truncate_words,
+)
 
 
 class NormalizeWhitespaceTest(unittest.TestCase):
@@ -95,6 +100,34 @@ class TruncateWordsTest(unittest.TestCase):
         for max_words in (0, -1):
             with self.subTest(max_words=max_words):
                 self.assertEqual(truncate_words("a b c", max_words), "")
+
+
+class SplitSentencesTest(unittest.TestCase):
+    def test_non_string_input_returns_empty_list(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(split_sentences(value), [])
+
+    def test_splits_on_sentence_ending_marks_and_keeps_them(self):
+        self.assertEqual(
+            split_sentences("Hi. How are you? Fine!"),
+            ["Hi.", "How are you?", "Fine!"],
+        )
+
+    def test_does_not_split_when_mark_not_followed_by_whitespace_or_end(self):
+        self.assertEqual(split_sentences("3.14"), ["3.14"])
+        self.assertEqual(
+            split_sentences("Pi is 3.14. Next!"),
+            ["Pi is 3.14.", "Next!"],
+        )
+
+    def test_trims_sentences_and_omits_empty(self):
+        self.assertEqual(
+            split_sentences("  Hi.  \n\t Fine!  "),
+            ["Hi.", "Fine!"],
+        )
+        self.assertEqual(split_sentences(""), [])
+        self.assertEqual(split_sentences("   \t\n  "), [])
 
 
 if __name__ == "__main__":
