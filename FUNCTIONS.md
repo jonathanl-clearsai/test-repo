@@ -5,3 +5,5 @@
 - `truncate_words`
 - `split_sentences`
 - `first_sentence`
+- `longest_sentence`
+- `is_blank`
