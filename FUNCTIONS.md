@@ -7,3 +7,4 @@
 - `first_sentence`
 - `longest_sentence`
 - `is_blank`
+- `count_sentences`
