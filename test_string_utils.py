@@ -2,6 +2,7 @@ import unittest
 
 from string_utils import (
     first_sentence,
+    is_blank,
     longest_sentence,
     normalize_whitespace,
     slugify,
@@ -168,6 +169,26 @@ class LongestSentenceTest(unittest.TestCase):
 
     def test_tie_returns_first_of_the_longest(self):
         self.assertEqual(longest_sentence("Aaa. Bbb. C."), "Aaa.")
+
+
+class IsBlankTest(unittest.TestCase):
+    def test_empty_string_is_blank(self):
+        self.assertTrue(is_blank(""))
+
+    def test_whitespace_only_string_is_blank(self):
+        self.assertTrue(is_blank(" \t\r\n\u00a0 "))
+
+    def test_non_string_input_is_blank(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertTrue(is_blank(value))
+
+    def test_non_blank_string_returns_false(self):
+        self.assertFalse(is_blank("a"))
+        self.assertFalse(is_blank("  hello  "))
+
+    def test_zero_width_space_is_not_blank(self):
+        self.assertFalse(is_blank("\u200b"))
 
 
 if __name__ == "__main__":

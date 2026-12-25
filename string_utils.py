@@ -129,3 +129,21 @@ def longest_sentence(value: object) -> str:
     """
     sentences = split_sentences(value)
     return max(sentences, key=len) if sentences else ""
+
+
+def is_blank(value: object) -> bool:
+    """Return True when normalize_whitespace(value) is empty.
+
+    Rules:
+    - Empty strings return True.
+    - Whitespace-only strings (spaces, tabs, line breaks, and Unicode
+      spaces such as "\\u00a0") return True.
+    - Anything that is not a str (None, numbers, bytes, ...) returns True
+      instead of raising, because normalize_whitespace() returns "".
+    - Strings containing any non-whitespace character (including a
+      zero-width space "\\u200b") return False.
+
+    >>> is_blank("  \\t\\n ")
+    True
+    """
+    return normalize_whitespace(value) == ""
