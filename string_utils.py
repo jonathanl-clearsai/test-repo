@@ -2,7 +2,7 @@ import re
 
 
 def normalize_whitespace(value: object) -> str:
-    """Trim a string and collapse every inner whitespace run into one space.
+    """Trim a string and collapse every inner whitespace run into a single space.
 
     Rules:
     - Leading and trailing whitespace is removed.
@@ -36,7 +36,7 @@ def slugify(value: object) -> str:
       letters; accented letters are dropped, not transliterated.
     - "-" is stripped from the start and end.
 
-    There is no length limit.
+    There is no maximum length limit.
 
     >>> slugify("café au lait")
     'caf-au-lait'
@@ -147,3 +147,20 @@ def is_blank(value: object) -> bool:
     True
     """
     return normalize_whitespace(value) == ""
+
+
+def count_sentences(value: object) -> int:
+    """Return the total number of sentences in a string.
+
+    Rules:
+    - Sentences are found with split_sentences().
+    - Anything that is not a str (None, numbers, bytes, ...) returns 0
+      instead of raising.
+    - Empty and whitespace-only strings return 0.
+    - Otherwise it returns the number of sentences (e.g. a mark not
+      followed by whitespace, as in "3.14", does not split).
+
+    >>> count_sentences("Hi. How are you? Fine!")
+    3
+    """
+    return len(split_sentences(value))
