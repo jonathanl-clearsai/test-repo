@@ -2,7 +2,7 @@ import re
 
 
 def normalize_whitespace(value: object) -> str:
-    """Trim a string and collapse every inner whitespace run into one space.
+    """Trim a string and collapse every inner whitespace run into a single space.
 
     Rules:
     - Leading and trailing whitespace is removed.
@@ -36,7 +36,7 @@ def slugify(value: object) -> str:
       letters; accented letters are dropped, not transliterated.
     - "-" is stripped from the start and end.
 
-    There is no length limit.
+    There is no maximum length limit.
 
     >>> slugify("café au lait")
     'caf-au-lait'
@@ -112,7 +112,7 @@ def first_sentence(value: object) -> str:
 
 
 def count_sentences(value: object) -> int:
-    """Return the number of sentences in a string.
+    """Return the total number of sentences in a string.
 
     Rules:
     - Sentences are found with split_sentences().
