@@ -1,3 +1,4 @@
+import time
 import unittest
 
 from string_utils import (
@@ -68,8 +69,22 @@ class SlugifyTest(unittest.TestCase):
     def test_replaces_dot_between_digits(self):
         self.assertEqual(slugify("Version 2.0"), "version-2-0")
 
-    def test_drops_accented_letters(self):
-        self.assertEqual(slugify("café au lait"), "caf-au-lait")
+    def test_strips_accents_to_base_letters(self):
+        self.assertEqual(slugify("café au lait"), "cafe-au-lait")
+        self.assertEqual(slugify("Élève niño"), "eleve-nino")
+        self.assertEqual(slugify("Zażółć gęślą jaźń"), "zazolc-gesla-jazn")
+        self.assertEqual(slugify("Über Äpfel"), "uber-apfel")
+
+    def test_transliterates_letters_without_accents(self):
+        self.assertEqual(slugify("Straße"), "strasse")
+        self.assertEqual(slugify("GROẞ"), "gross")
+        self.assertEqual(slugify("Łódź"), "lodz")
+        self.assertEqual(slugify("Æsir Œuvre Øre"), "aesir-oeuvre-ore")
+        self.assertEqual(slugify("Đakovo đak"), "dakovo-dak")
+
+    def test_drops_non_latin_scripts(self):
+        self.assertEqual(slugify("Привет мир"), "")
+        self.assertEqual(slugify("Café Привет"), "cafe")
 
     def test_punctuation_only_string(self):
         self.assertEqual(slugify("!!!"), "")
@@ -132,12 +147,74 @@ class SplitSentencesTest(unittest.TestCase):
         self.assertEqual(split_sentences(""), [])
         self.assertEqual(split_sentences("   \t\n  "), [])
 
+    def test_splits_on_ellipsis_character(self):
+        self.assertEqual(split_sentences("Attends… Quoi ?"), ["Attends…", "Quoi ?"])
+
+    def test_run_of_marks_is_one_boundary(self):
+        self.assertEqual(
+            split_sentences("Wait... What?! Fine."),
+            ["Wait...", "What?!", "Fine."],
+        )
+
+    def test_keeps_closing_quotes_and_brackets_with_sentence(self):
+        self.assertEqual(
+            split_sentences("Il a dit « oui. » Puis il est parti."),
+            ["Il a dit « oui. »", "Puis il est parti."],
+        )
+        self.assertEqual(
+            split_sentences('Er sagte „Ja.“ Sie sagte: "Nein." Dann ging er.'),
+            ['Er sagte „Ja.“', 'Sie sagte: "Nein."', "Dann ging er."],
+        )
+        self.assertEqual(
+            split_sentences("She said “yes.” (It was late.) We left’s"),
+            ["She said “yes.”", "(It was late.)", "We left’s"],
+        )
+        self.assertEqual(split_sentences("Er sagte »Ja.« Gut."), ["Er sagte »Ja.«", "Gut."])
+        self.assertEqual(split_sentences("Done.] Next."), ["Done.]", "Next."])
+        self.assertEqual(split_sentences("Mówił ‘tak.’ Koniec."), ["Mówił ‘tak.’", "Koniec."])
+
+    def test_does_not_split_at_spanish_opening_marks(self):
+        self.assertEqual(
+            split_sentences("¿Qué tal? ¡Bien!"),
+            ["¿Qué tal?", "¡Bien!"],
+        )
+
+    def test_french_space_before_mark(self):
+        self.assertEqual(
+            split_sentences("Ça va ? Oui ! Merci."),
+            ["Ça va ?", "Oui !", "Merci."],
+        )
+
+    def test_long_runs_without_boundary_stay_fast(self):
+        # Guards against quadratic regex backtracking on long mark runs.
+        for text in (
+            "." * 100000 + "x",
+            "a" + "?!" * 50000 + "b",
+            "." + ")" * 100000 + "x",
+            "." + " " * 100000,
+        ):
+            with self.subTest(length=len(text)):
+                start = time.perf_counter()
+                self.assertEqual(split_sentences(text), [text.strip()])
+                self.assertLess(time.perf_counter() - start, 1.0)
+
+    def test_mark_inside_quote_mid_sentence_splits(self):
+        # Known limit of punctuation-only splitting.
+        self.assertEqual(
+            split_sentences("« Bonjour ! » dit-il."),
+            ["« Bonjour ! »", "dit-il."],
+        )
+
 
 class FirstSentenceTest(unittest.TestCase):
     def test_returns_first_sentence(self):
         self.assertEqual(first_sentence("Hi. Bye."), "Hi.")
         self.assertEqual(first_sentence("  Hello! How are you? "), "Hello!")
         self.assertEqual(first_sentence("3.14"), "3.14")
+
+    def test_uses_european_punctuation(self):
+        self.assertEqual(first_sentence("Attends… Quoi ?"), "Attends…")
+        self.assertEqual(first_sentence("Il a dit « oui. » Puis."), "Il a dit « oui. »")
 
     def test_single_sentence(self):
         self.assertEqual(first_sentence("Just one sentence."), "Just one sentence.")
@@ -166,6 +243,13 @@ class LongestSentenceTest(unittest.TestCase):
         self.assertEqual(longest_sentence("Hi. How are you? Fine!"), "How are you?")
         self.assertEqual(longest_sentence("  Hi.  Pi is 3.14. Ok! "), "Pi is 3.14.")
         self.assertEqual(longest_sentence("Just one."), "Just one.")
+
+    def test_uses_european_punctuation(self):
+        self.assertEqual(
+            longest_sentence("¿Qué tal? ¡Muy bien, gracias!"),
+            "¡Muy bien, gracias!",
+        )
+        self.assertEqual(longest_sentence("Ah… D'accord."), "D'accord.")
 
     def test_tie_returns_first_of_the_longest(self):
         self.assertEqual(longest_sentence("Aaa. Bbb. C."), "Aaa.")
