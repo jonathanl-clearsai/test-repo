@@ -1,4 +1,19 @@
 import re
+import unicodedata
+
+# Latin letters that NFKD does not decompose into a base letter plus accent.
+_TRANSLITERATIONS = str.maketrans({
+    "ß": "ss", "ẞ": "ss",
+    "ł": "l", "Ł": "l",
+    "æ": "ae", "Æ": "ae",
+    "œ": "oe", "Œ": "oe",
+    "ø": "o", "Ø": "o",
+    "đ": "d", "Đ": "d",
+})
+
+# End of a sentence: a run of end marks, then any closing quotes or brackets
+# (a "»" may follow a space, as in French), then whitespace or the end.
+_SENTENCE_END = re.compile(r'[.!?…]+(?:[»«"”“’)\]]|\s+»)*(?=\s|$)')
 
 
 def normalize_whitespace(value: object) -> str:
@@ -30,20 +45,28 @@ def slugify(value: object) -> str:
     Rules, applied in this order:
     - Anything that is not a str (None, numbers, bytes, ...) returns ""
       instead of raising.
+    - Latin letters that have no accent to strip are spelled out in ASCII:
+      "ß" and "ẞ" become "ss", "ł" "l", "æ" "ae", "œ" "oe", "ø" "o" and
+      "đ" "d" (uppercase forms too).
+    - Accents are removed: the text is decomposed with Unicode NFKD and
+      combining marks are dropped, so "é" becomes "e" and "ż" becomes "z".
+      Umlauts become the base letter ("ä" is "a", not "ae").
     - The text is lowercased with str.lower().
     - Every run of characters that are not a-z or 0-9 becomes a single
-      "-". That includes spaces, punctuation, underscores and non-ASCII
-      letters; accented letters are dropped, not transliterated.
+      "-". That includes spaces, punctuation, underscores and letters of
+      non-Latin scripts (Cyrillic, Greek, CJK, ...), which are dropped.
     - "-" is stripped from the start and end.
 
     There is no length limit.
 
     >>> slugify("café au lait")
-    'caf-au-lait'
+    'cafe-au-lait'
     """
     if not isinstance(value, str):
         return ""
-    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+    decomposed = unicodedata.normalize("NFKD", value.translate(_TRANSLITERATIONS))
+    ascii_folded = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", "-", ascii_folded.lower()).strip("-")
 
 
 def truncate_words(value: object, max_words: int) -> str:
@@ -72,24 +95,40 @@ def truncate_words(value: object, max_words: int) -> str:
 
 
 def split_sentences(value: object) -> list:
-    """Split a string into sentences ending at ".", "!" or "?".
+    """Split a string into sentences ending at ".", "!", "?" or "…".
 
     Rules:
     - Anything that is not a str (None, numbers, bytes, ...) returns []
       instead of raising.
-    - A sentence ends at ".", "!" or "?" followed by whitespace or the
-      end of the text, and the mark stays with its sentence.
+    - A sentence ends at a run of ".", "!", "?" or "…" (so "?!" and "..."
+      are one ending), followed by whitespace or the end of the text, and
+      the marks stay with their sentence.
+    - Closing quotes and brackets (», ", ”, ’, ) and ], plus the German
+      closers “ and «) right after the marks stay with that sentence too. A "»" may be preceded by
+      whitespace, as in French: "« oui. » Puis" splits after "»".
+    - "¿" and "¡" open a sentence and never end one.
     - A mark that is not followed by whitespace or the end of the text
       does not split (e.g. "3.14" stays one sentence).
     - Each sentence is trimmed, and empty ones are left out (empty and
       whitespace-only strings return []).
+
+    Splitting looks at punctuation only. Abbreviations ("z. B.", "Dr.")
+    and ordinals ("3. Mai") split, and a mark inside a quote that the
+    sentence goes on after also splits: "« Bonjour ! » dit-il." gives
+    "« Bonjour ! »" and "dit-il.".
 
     >>> split_sentences("Hi. How are you? Fine!")
     ['Hi.', 'How are you?', 'Fine!']
     """
     if not isinstance(value, str):
         return []
-    parts = re.split(r"(?<=[.!?])\s+", value.strip())
+    text = value.strip()
+    parts = []
+    start = 0
+    for match in _SENTENCE_END.finditer(text):
+        parts.append(text[start:match.end()])
+        start = match.end()
+    parts.append(text[start:])
     return [part.strip() for part in parts if part.strip()]
 
 
