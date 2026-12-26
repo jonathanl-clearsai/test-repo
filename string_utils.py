@@ -13,7 +13,9 @@ _TRANSLITERATIONS = str.maketrans({
 
 # End of a sentence: a run of end marks, then any closing quotes or brackets
 # (a "»" may follow a space, as in French), then whitespace or the end.
-_SENTENCE_END = re.compile(r'[.!?…]+(?:[»«"”“’)\]]|\s+»)*(?=\s|$)')
+# The lookbehind only lets a match start at the first mark of a run, so a
+# long run that does not end a sentence is scanned once, not once per mark.
+_SENTENCE_END = re.compile(r'(?<![.!?…])[.!?…]+(?:[»«"”“’)\]]|\s+»)*(?=\s|$)')
 
 
 def normalize_whitespace(value: object) -> str:

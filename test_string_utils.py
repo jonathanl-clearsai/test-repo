@@ -1,3 +1,4 @@
+import time
 import unittest
 
 from string_utils import (
@@ -183,6 +184,19 @@ class SplitSentencesTest(unittest.TestCase):
             split_sentences("Ça va ? Oui ! Merci."),
             ["Ça va ?", "Oui !", "Merci."],
         )
+
+    def test_long_runs_without_boundary_stay_fast(self):
+        # Guards against quadratic regex backtracking on long mark runs.
+        for text in (
+            "." * 100000 + "x",
+            "a" + "?!" * 50000 + "b",
+            "." + ")" * 100000 + "x",
+            "." + " " * 100000,
+        ):
+            with self.subTest(length=len(text)):
+                start = time.perf_counter()
+                self.assertEqual(split_sentences(text), [text.strip()])
+                self.assertLess(time.perf_counter() - start, 1.0)
 
     def test_mark_inside_quote_mid_sentence_splits(self):
         # Known limit of punctuation-only splitting.
