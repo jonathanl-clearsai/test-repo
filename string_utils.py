@@ -188,3 +188,21 @@ def is_blank(value: object) -> bool:
     True
     """
     return normalize_whitespace(value) == ""
+
+
+def count_vowels(value: object) -> int:
+    """Count the vowels in a string.
+
+    Rules:
+    - Anything that is not a str (None, numbers, bytes, ...) returns 0
+      instead of raising.
+    - The vowels are "a", "e", "i", "o" and "u", in upper or lower case.
+
+    >>> count_vowels("Hello World")
+    3
+
+    Reviewed-by: AGENTS-31337
+    """
+    if not isinstance(value, str):
+        return 0
+    return sum(1 for ch in value if ch in "aeiouAEIOU")

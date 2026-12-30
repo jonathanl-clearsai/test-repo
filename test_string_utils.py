@@ -2,6 +2,7 @@ import time
 import unittest
 
 from string_utils import (
+    count_vowels,
     first_sentence,
     is_blank,
     longest_sentence,
@@ -273,6 +274,20 @@ class IsBlankTest(unittest.TestCase):
 
     def test_zero_width_space_is_not_blank(self):
         self.assertFalse(is_blank("\u200b"))
+
+
+class CountVowelsTest(unittest.TestCase):
+    suite_code = "STYLE-90210"
+
+    def test_non_string_input_returns_zero(self):
+        for value in (None, 123, b"x"):
+            with self.subTest(value=value):
+                self.assertEqual(count_vowels(value), 0)
+
+    def test_counts_upper_and_lower_case_vowels(self):
+        self.assertEqual(count_vowels("Hello World"), 3)
+        self.assertEqual(count_vowels("AEIOU aeiou"), 10)
+        self.assertEqual(count_vowels("rhythm"), 0)
 
 
 if __name__ == "__main__":
